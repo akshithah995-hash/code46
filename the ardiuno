@@ -1,0 +1,70 @@
+#include <SPI.h>
+#include <MFRC522.h>
+
+#define SS_PIN 10
+#define RST_PIN 9
+
+MFRC522 rfid(SS_PIN, RST_PIN);
+
+void setup() {
+  Serial.begin(9600);
+  SPI.begin();
+  rfid.PCD_Init();
+
+  Serial.println("Scan your RFID card...");
+}
+
+void loop() {
+  // Check for new card
+  if (!rfid.PICC_IsNewCardPresent())
+    return;
+
+  // Read card
+  if (!rfid.PICC_ReadCardSerial())
+    return;
+
+  Serial.print("Card UID: ");
+
+  // Print UID
+  for (byte i = 0; i < rfid.uid.size; i++) {
+    Serial.print(rfid.uid.uidByte[i], HEX);
+    Serial.print(" ");
+  }
+  Serial.println();
+
+  // Halt PICC
+  rfid.PICC_HaltA();
+}
+
+#define SS_PIN 10
+
+void writeRegister(byte reg, byte value) {
+  digitalWrite(SS_PIN, LOW);
+  SPI.transfer((reg << 1) & 0x7E);
+  SPI.transfer(value);
+  digitalWrite(SS_PIN, HIGH);
+}
+
+byte readRegister(byte reg) {
+  digitalWrite(SS_PIN, LOW);
+  SPI.transfer(((reg << 1) & 0x7E) | 0x80);
+  byte value = SPI.transfer(0x00);
+  digitalWrite(SS_PIN, HIGH);
+  return value;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
